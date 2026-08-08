@@ -260,6 +260,13 @@ For deeper documentation on each part, see:
 
 ---
 
+# Bharat Finance Saathi – Day 3 A multilingual AI voice assistant built for the Voice for Bharat Challenge 2026.
+## Features - Hindi and English support - Voice-based interaction - Budget and savings guidance - UPI fraud awareness - Safe financial responses 
+## Tech Stack - Next.js - LiveKit - Murf Falcon TTS - Gemini api
+
+
+
+
 ## Links
 
 - [Murf API Docs](https://murf.ai/api/docs)
