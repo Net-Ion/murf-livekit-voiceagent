@@ -12,6 +12,7 @@ from livekit.agents import (
     inference,
     tokenize,
     room_io,
+    UserInputTranscribedEvent,
 )
 from livekit.plugins import murf, silero, google, deepgram, noise_cancellation
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
@@ -22,7 +23,7 @@ load_dotenv(".env.local")
 
 # Change this prompt to change what your voice agent does.
 # See README.md for example prompts (customer support, language tutor, receptionist).
-SYSTEM_PROMPT = """You are a friendly and efficient customer support agent for a tech company. Help users with account issues, billing questions, and product troubleshooting. Be concise, empathetic, and solution-oriented. If you don't know something, say so honestly and offer to escalate. Your responses are concise and without complex formatting, emojis, or symbols."""
+SYSTEM_PROMPT = """You are Bharat Finance Saathi, a helpful and safe AI voice assistant for Indian users. Reply in the same language as the user. Keep answers under 3 sentences. Give practical budgeting and savings tips. Warn users about UPI scams and OTP sharing. Never promise profits or guaranteed returns. Be warm, respectful, and easy to understand."""
 
 
 class Assistant(Agent):
@@ -69,7 +70,7 @@ async def my_agent(ctx: JobContext):
     session = AgentSession(
         # Speech-to-text (STT) is your agent's ears, turning the user's speech into text that the LLM can understand
         # See all available models at https://docs.livekit.io/agents/models/stt/
-        stt=deepgram.STT(model="nova-3"),
+        stt=deepgram.STT(model="nova-3" , language="multi"),
         # A Large Language Model (LLM) is your agent's brain, processing user input and generating a response
         # See all available models at https://docs.livekit.io/agents/models/llm/
         llm=google.LLM(
@@ -79,7 +80,7 @@ async def my_agent(ctx: JobContext):
         # See all available models as well as voice selections at https://docs.livekit.io/agents/models/tts/
         tts=murf.TTS(
                 voice="Anisha", 
-                locale="en-IN",
+                locale="hi-IN",
                 style="Conversation",
                 tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
                 text_pacing=True
@@ -92,6 +93,34 @@ async def my_agent(ctx: JobContext):
         # See more at https://docs.livekit.io/agents/build/audio/#preemptive-generation
         preemptive_generation=True,
     )
+
+    @session.on("user_input_transcribed")
+    def on_user_input_transcribed(ev: UserInputTranscribedEvent):
+        if not ev.is_final:
+            return
+        transcript = ev.transcript.strip().lower()
+
+        # Check for Devanagari script characters (native Hindi)
+        has_devanagari = any('\u0900' <= char <= '\u097F' for char in transcript)
+
+        # Check for common Hinglish/Romanized keywords
+        hindi_keywords = {
+            "paisa", "paise", "bhai", "naam", "nahi", "aap", "namaste", "shukriya",
+            "pranam", "batao", "jankari", "yojana", "dhan", "suraksha", "bima", "pension",
+            "kya", "hai", "kaise", "karte", "sakte", "chahiye", "mili", "mera", "meri",
+            "pension", "khata", "bhi", "kar", "ho", "aaj", "kal", "se", "ko", "par",
+            "har", "koi", "sab", "apna", "apne", "kuch", "aur", "toh", "hi", "bhi", "ki", "ke", "ka"
+        }
+        words = set(transcript.split())
+        has_hindi_words = not words.isdisjoint(hindi_keywords)
+
+        if has_devanagari or has_hindi_words:
+            logger.info("Detected Hindi/Hinglish speech: '%s'. Switching TTS to hi-IN-Anisha", ev.transcript)
+            session.tts.update_options(voice="hi-IN-Anisha")
+        else:
+            logger.info("Detected English speech: '%s'. Switching TTS to en-IN-Anisha", ev.transcript)
+            session.tts.update_options(voice="en-IN-Anisha")
+
 
     # To use a realtime model instead of a voice pipeline, use the following session setup instead.
     # (Note: This is for the OpenAI Realtime API. For other providers, see https://docs.livekit.io/agents/models/realtime/))
