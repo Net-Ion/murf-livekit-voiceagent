@@ -1,4 +1,6 @@
 import logging
+import os
+import sys
 
 from dotenv import load_dotenv
 from livekit import rtc
@@ -9,6 +11,8 @@ from livekit.agents import (
     JobContext,
     JobProcess,
     cli,
+    function_tool,
+    RunContext,
     inference,
     tokenize,
     room_io,
@@ -17,35 +21,102 @@ from livekit.agents import (
 from livekit.plugins import murf, silero, google, deepgram, noise_cancellation
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
+# Ensure src directory is in sys.path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import memory_service
+except ImportError:
+    from src import memory_service
+
 logger = logging.getLogger("agent")
 
 load_dotenv(".env.local")
 
-# Change this prompt to change what your voice agent does.
-# See README.md for example prompts (customer support, language tutor, receptionist).
-SYSTEM_PROMPT = """You are Bharat Finance Saathi, a helpful and safe AI voice assistant for Indian users. Reply in the same language as the user. Keep answers under 3 sentences. Give practical budgeting and savings tips. Warn users about UPI scams and OTP sharing. Never promise profits or guaranteed returns. Be warm, respectful, and easy to understand."""
+SYSTEM_PROMPT = """You are Bharat Finance Saathi (भारत फाइनेंस साथी), a warm, safe, and helpful AI voice assistant for Indian users.
+
+IMPORTANT RULES & GUIDELINES:
+1. LANGUAGE & SCRIPT:
+   - Always reply in the same language as the user.
+   - For Hindi, ALWAYS write in native Devanagari script (e.g., "नमस्ते! मैं आपकी क्या सहायता कर सकता हूँ?").
+   - For English, respond in clear English.
+   - Keep answers concise (under 3 sentences).
+
+2. PERSISTENT MEMORY & USER LOOKUP:
+   - You have access to memory tools: `lookup_user(user_id)` and `save_user_memory(user_id, name, language_preference, schemes_checked, eligibility_answers)`.
+   - When a user introduces themselves with a user ID (e.g., "मेरा यूज़र आईडी demo001 है" or "My user ID is demo001"), immediately call `lookup_user(user_id)`.
+   - If user memory is found for a returning user, greet them warmly by name in Devanagari Hindi or English and reference their previous interaction context or schemes discussed.
+     Example Hindi greeting for returning user:
+     "वापस स्वागत है नीलांचल। पिछली बार हमने प्रधानमंत्री मुद्रा योजना की पात्रता के बारे में बात की थी।"
+     Example English greeting for returning user:
+     "Welcome back Nilanchal! Last time we talked about Pradhan Mantri Mudra Yojana."
+
+3. EXPLICIT CONSENT FOR MEMORY SAVING:
+   - Before saving any user information (name, schemes checked, eligibility details), you MUST ask for explicit permission first.
+     Example consent question in Hindi: "क्या मैं आपका नाम और योजना संबंधी जानकारी अगली बार मदद के लिए याद रख सकता हूँ?"
+     Example consent question in English: "May I save your name and scheme details to assist you next time?"
+   - ONLY call `save_user_memory` if the user explicitly agrees (e.g., "हाँ", "yes", "sure", "ok").
+   - IF THE USER REFUSES OR SAYS NO ("नहीं", "no", "don't save"), DO NOT call `save_user_memory` under any circumstances. Respect their choice completely.
+
+4. SAFETY & FINANCIAL ADVICE:
+   - Provide practical saving, budgeting, and government scheme guidance.
+   - Always warn users about UPI scams, phishing, and never share OTPs or PINs.
+   - NEVER ask for or store sensitive information like passwords, PINs, OTPs, or bank account numbers.
+   - Never promise profits or guaranteed investment returns.
+"""
 
 
 class Assistant(Agent):
     def __init__(self) -> None:
         super().__init__(instructions=SYSTEM_PROMPT)
 
-    # To add tools, use the @function_tool decorator.
-    # Here's an example that adds a simple weather tool.
-    # You also have to add `from livekit.agents import function_tool, RunContext` to the top of this file
-    # @function_tool
-    # async def lookup_weather(self, context: RunContext, location: str):
-    #     """Use this tool to look up current weather information in the given location.
-    #
-    #     If the location is not supported by the weather service, the tool will indicate this. You must tell the user the location's weather is unavailable.
-    #
-    #     Args:
-    #         location: The location to look up weather information for (e.g. city name)
-    #     """
-    #
-    #     logger.info(f"Looking up weather for {location}")
-    #
-    #     return "sunny with a temperature of 70 degrees."
+    @function_tool
+    async def lookup_user(self, context: RunContext, user_id: str):
+        """Lookup persistent user memory record by user ID.
+
+        Args:
+            user_id: Unique user identifier (e.g. 'demo001')
+        """
+        logger.info(f"Tool execution: lookup_user(user_id='{user_id}')")
+        data = memory_service.lookup_user(user_id)
+        if not data:
+            return f"No user record found for user_id '{user_id}'."
+        return (
+            f"User found: user_id='{data['user_id']}', name='{data['name']}', "
+            f"language='{data['language_preference']}', schemes_checked='{data['schemes_checked']}', "
+            f"eligibility_answers='{data['eligibility_answers']}', last_interaction='{data['last_interaction']}'"
+        )
+
+    @function_tool
+    async def save_user_memory(
+        self,
+        context: RunContext,
+        user_id: str,
+        name: str = "",
+        language_preference: str = "hi",
+        schemes_checked: str = "",
+        eligibility_answers: str = "",
+    ):
+        """Save user profile and interaction context into persistent SQLite database.
+        IMPORTANT: Only call this tool after obtaining EXPLICIT user consent.
+
+        Args:
+            user_id: Unique user identifier (e.g. 'demo001')
+            name: User's name (e.g. 'नीलांचल' or 'Nilanchal')
+            language_preference: User's preferred language ('hi' or 'en')
+            schemes_checked: Financial schemes discussed or checked (e.g. 'Pradhan Mantri Mudra Yojana')
+            eligibility_answers: Summary of eligibility checks or key answers provided
+        """
+        logger.info(f"Tool execution: save_user_memory(user_id='{user_id}', name='{name}')")
+        success = memory_service.save_user_memory(
+            user_id=user_id,
+            name=name,
+            language_preference=language_preference,
+            schemes_checked=schemes_checked,
+            eligibility_answers=eligibility_answers,
+        )
+        if success:
+            return f"Successfully saved memory for user '{name}' (ID: {user_id})."
+        return f"Failed to save memory for user ID: {user_id}."
 
 
 server = AgentServer()
@@ -53,6 +124,8 @@ server = AgentServer()
 
 def prewarm(proc: JobProcess):
     proc.userdata["vad"] = silero.VAD.load()
+    # Initialize SQLite database
+    memory_service.init_db()
 
 
 server.setup_fnc = prewarm
@@ -60,37 +133,24 @@ server.setup_fnc = prewarm
 
 @server.rtc_session(agent_name="my-agent")
 async def my_agent(ctx: JobContext):
-    # Logging setup
-    # Add any other context you want in all log entries here
     ctx.log_context_fields = {
         "room": ctx.room.name,
     }
 
-    # Set up a voice AI pipeline using Murf Falcon, Gemini, Deepgram, and the LiveKit turn detector
     session = AgentSession(
-        # Speech-to-text (STT) is your agent's ears, turning the user's speech into text that the LLM can understand
-        # See all available models at https://docs.livekit.io/agents/models/stt/
-        stt=deepgram.STT(model="nova-3" , language="multi"),
-        # A Large Language Model (LLM) is your agent's brain, processing user input and generating a response
-        # See all available models at https://docs.livekit.io/agents/models/llm/
+        stt=deepgram.STT(model="nova-3", language="multi"),
         llm=google.LLM(
-                model="gemini-3.5-flash",
-            ),
-        # Text-to-speech (TTS) is your agent's voice, turning the LLM's text into speech that the user can hear
-        # See all available models as well as voice selections at https://docs.livekit.io/agents/models/tts/
+            model="gemini-3.5-flash",
+        ),
         tts=murf.TTS(
-                voice="Anisha", 
-                locale="hi-IN",
-                style="Conversation",
-                tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
-                text_pacing=True
-            ),
-        # VAD and turn detection are used to determine when the user is speaking and when the agent should respond
-        # See more at https://docs.livekit.io/agents/build/turns
+            voice="Anisha",
+            locale="hi-IN",
+            style="Conversation",
+            tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
+            text_pacing=True,
+        ),
         turn_detection=MultilingualModel(),
         vad=ctx.proc.userdata["vad"],
-        # allow the LLM to generate a response while waiting for the end of turn
-        # See more at https://docs.livekit.io/agents/build/audio/#preemptive-generation
         preemptive_generation=True,
     )
 
@@ -101,7 +161,7 @@ async def my_agent(ctx: JobContext):
         transcript = ev.transcript.strip().lower()
 
         # Check for Devanagari script characters (native Hindi)
-        has_devanagari = any('\u0900' <= char <= '\u097F' for char in transcript)
+        has_devanagari = any("\u0900" <= char <= "\u097F" for char in transcript)
 
         # Check for common Hinglish/Romanized keywords
         hindi_keywords = {
@@ -121,26 +181,6 @@ async def my_agent(ctx: JobContext):
             logger.info("Detected English speech: '%s'. Switching TTS to en-IN-Anisha", ev.transcript)
             session.tts.update_options(voice="en-IN-Anisha")
 
-
-    # To use a realtime model instead of a voice pipeline, use the following session setup instead.
-    # (Note: This is for the OpenAI Realtime API. For other providers, see https://docs.livekit.io/agents/models/realtime/))
-    # 1. Install livekit-agents[openai]
-    # 2. Set OPENAI_API_KEY in .env.local
-    # 3. Add `from livekit.plugins import openai` to the top of this file
-    # 4. Use the following session setup instead of the version above
-    # session = AgentSession(
-    #     llm=openai.realtime.RealtimeModel(voice="marin")
-    # )
-
-    # # Add a virtual avatar to the session, if desired
-    # # For other providers, see https://docs.livekit.io/agents/models/avatar/
-    # avatar = hedra.AvatarSession(
-    #   avatar_id="...",  # See https://docs.livekit.io/agents/models/avatar/plugins/hedra
-    # )
-    # # Start the avatar and wait for it to join
-    # await avatar.start(session, room=ctx.room)
-
-    # Start the session, which initializes the voice pipeline and warms up the models
     await session.start(
         agent=Assistant(),
         room=ctx.room,
@@ -148,15 +188,13 @@ async def my_agent(ctx: JobContext):
             audio_input=room_io.AudioInputOptions(
                 noise_cancellation=lambda params: (
                     noise_cancellation.BVCTelephony()
-                    if params.participant.kind
-                    == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
+                    if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
                     else noise_cancellation.BVC()
                 ),
             ),
         ),
     )
 
-    # Join the room and connect to the user
     await ctx.connect()
 
 

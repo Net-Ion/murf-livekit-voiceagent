@@ -17,7 +17,7 @@ import {
   type AgentControlBarControls,
 } from '@/components/agents-ui/agent-control-bar';
 import { cn } from '@/lib/shadcn/utils';
-import { Mic, MicOff, ShieldCheck, Sparkles, MessageSquare, Landmark, Wallet } from 'lucide-react';
+import { Mic, MicOff, ShieldCheck, Sparkles, MessageSquare, Landmark, Wallet, Database } from 'lucide-react';
 import { toast } from 'sonner';
 
 const CHAT_MOTION_PROPS: MotionProps = {
@@ -196,9 +196,16 @@ export function AgentSessionView_01({
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-2 bg-blue-100/50 dark:bg-blue-950/40 border border-blue-200/20 px-3 py-1 rounded-full text-xs font-bold text-blue-800 dark:text-blue-300 shadow-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          Hindi & English
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-1.5 bg-emerald-100/60 dark:bg-emerald-950/40 border border-emerald-200/40 px-3 py-1 rounded-full text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-xs">
+            <Database className="size-3 text-emerald-600 dark:text-emerald-400" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Memory enabled
+          </div>
+          <div className="flex items-center gap-2 bg-blue-100/50 dark:bg-blue-950/40 border border-blue-200/20 px-3 py-1 rounded-full text-xs font-bold text-blue-800 dark:text-blue-300 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Hindi & English
+          </div>
         </div>
       </header>
 

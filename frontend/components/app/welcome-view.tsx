@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck, Wallet, RefreshCw, MessageSquare } from 'lucide-react';
+import { ShieldCheck, Wallet, RefreshCw, MessageSquare, Database } from 'lucide-react';
 
 interface WelcomeViewProps {
   startButtonText: string;
@@ -36,9 +36,16 @@ export const WelcomeView = ({
         <h2 className="text-xl md:text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1 mb-3 font-sans">
           भारत फाइनेंस साथी
         </h2>
-        <p className="text-blue-700/80 dark:text-blue-300/80 text-sm md:text-base max-w-md mb-8 leading-relaxed font-medium">
+        <p className="text-blue-700/80 dark:text-blue-300/80 text-sm md:text-base max-w-md mb-4 leading-relaxed font-medium">
           Your personal multilingual AI assistant for smart saving, budgeting, and safe digital banking.
         </p>
+
+        {/* Memory Enabled Status Indicator */}
+        <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-6 shadow-xs">
+          <Database className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          Memory enabled
+        </div>
 
         {/* Feature Grid */}
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-left">
