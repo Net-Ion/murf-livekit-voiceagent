@@ -273,6 +273,57 @@ For deeper documentation on each part, see:
 
 ---
 
+
+## Day 5 – The Tools
+
+Bharat Finance Saathi can now use a real domain tool instead of answering only from the prompt.
+
+### Added tool
+- **Pradhan Mantri Mudra Yojana (PMMY) eligibility checker**
+- Suggests **Shishu, Kishor, or Tarun** category based on:
+  - Age
+  - Business status
+  - Business type
+  - Income band
+  - Required loan amount
+
+### UI integration
+- Mudra eligibility card in the frontend
+- Document checklist support
+- Voice + chat interaction
+
+### Graceful failure handling
+The agent includes a safe fallback path for tool failures. When the eligibility service is unavailable, it responds with a helpful message instead of inventing an answer.
+
+Example fallback:
+
+> “अभी योजना की जानकारी प्राप्त नहीं हो पा रही है। कृपया थोड़ी देर बाद फिर प्रयास करें।”
+
+### Data source
+- Local PMMY rules and category mapping implemented in `backend/src/mudra_service.py`
+- This is a **local dataset / rule-based implementation for the challenge demo**.
+
+### Day 4 + Day 5 integration
+- Persistent SQLite memory
+- Remembers returning users
+- Can save previously checked scheme information
+
+### Run locally
+
+#### Backend
+```bash
+cd backend
+uv run python src/agent.py dev
+```
+
+#### Frontend
+```bash
+cd frontend
+npm run dev
+```
+
+Built for the **Murf Voice for Bharat Challenge 2026** using **LiveKit, Gemini, SQLite, and Murf Falcon TTS**.
+
 ## License
 
 MIT
