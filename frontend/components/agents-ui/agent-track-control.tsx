@@ -303,21 +303,24 @@ export function AgentTrackControl({
           </AgentAudioVisualizerBar>
         )}
       </AgentTrackToggle>
-      {kind && (
-        <TrackDeviceSelect
-          size="sm"
-          kind={kind}
-          variant={variant}
-          requestPermissions={false}
-          onMediaDeviceError={onMediaDeviceError}
-          onActiveDeviceChange={onActiveDeviceChange}
-          className={cn([
-            'relative',
-            'before:bg-border before:absolute before:inset-y-0 before:left-0 before:my-2.5 before:w-px has-[~_button]:before:content-[""]',
-            !pressed && 'before:bg-destructive/20',
-          ])}
-        />
-      )}
+      {kind &&
+        typeof navigator !== 'undefined' &&
+        navigator.mediaDevices &&
+        typeof navigator.mediaDevices.getUserMedia === 'function' && (
+          <TrackDeviceSelect
+            size="sm"
+            kind={kind}
+            variant={variant}
+            requestPermissions={false}
+            onMediaDeviceError={onMediaDeviceError}
+            onActiveDeviceChange={onActiveDeviceChange}
+            className={cn([
+              'relative',
+              'before:bg-border before:absolute before:inset-y-0 before:left-0 before:my-2.5 before:w-px has-[~_button]:before:content-[""]',
+              !pressed && 'before:bg-destructive/20',
+            ])}
+          />
+        )}
     </div>
   );
 }

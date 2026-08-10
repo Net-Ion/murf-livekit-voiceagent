@@ -17,8 +17,9 @@ import {
   type AgentControlBarControls,
 } from '@/components/agents-ui/agent-control-bar';
 import { cn } from '@/lib/shadcn/utils';
-import { Mic, MicOff, ShieldCheck, Sparkles, MessageSquare, Landmark, Wallet, Database } from 'lucide-react';
+import { Mic, MicOff, ShieldCheck, Sparkles, MessageSquare, Landmark, Wallet, Database, FileText } from 'lucide-react';
 import { toast } from 'sonner';
+import { MudraEligibilityCard, type MudraEligibilityData } from '@/components/app/mudra-eligibility-card';
 
 const CHAT_MOTION_PROPS: MotionProps = {
   variants: {
@@ -83,6 +84,26 @@ export function AgentSessionView_01({
   const session = useSessionContext();
   const { messages } = useSessionMessages(session);
   const [chatOpen, setChatOpen] = useState(false);
+  const [showEligibilityCard, setShowEligibilityCard] = useState(false);
+  const [mudraData, setMudraData] = useState<MudraEligibilityData | undefined>({
+    scheme: 'Pradhan Mantri Mudra Yojana (PMMY)',
+    scheme_hindi: 'प्रधानमंत्री मुद्रा योजना',
+    category: 'Shishu',
+    eligibility_status: 'Eligible',
+    max_loan_limit: 50000,
+    requested_amount: 40000,
+    business_type: 'Tailoring Shop',
+    reason: 'Applicant qualifies for Mudra loan under the Shishu category up to Rs 50,000.',
+    document_checklist: [
+      'Aadhaar Card / Voter ID (Proof of Identity)',
+      'PAN Card (or Form 60)',
+      'Proof of Residence (Utility Bill)',
+      '2 Recent Passport Photographs',
+      'Quotation / Invoice for Machinery or Stock',
+    ],
+    data_source: 'Local Mudra Rule Engine v1.0',
+    checked_at: new Date().toISOString(),
+  });
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { state: agentState } = useAgent();
   const { send } = useChat();
@@ -110,39 +131,66 @@ export function AgentSessionView_01({
     if (scrollAreaRef.current && lastMessageIsLocal) {
       scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
     }
+
+    // Auto-detect mudra queries in agent response
+    if (lastMessage?.message && lastMessage.message.toLowerCase().includes('mudra')) {
+      setShowEligibilityCard(true);
+    }
   }, [messages]);
 
   const suggestions = [
     {
-      label: 'Save Money',
-      hindi: 'पैसे बचाएं',
-      query: 'Give me practical tips to save money daily.',
-      icon: <Wallet className="size-4" />,
+      label: 'Mudra Scheme',
+      hindi: 'मुद्रा योजना पात्रता',
+      query: 'Check my Mudra loan eligibility for a tailoring shop of Rs 40,000.',
+      icon: <Landmark className="size-4 text-blue-600 dark:text-blue-400" />,
+    },
+    {
+      label: 'Kishor Docs',
+      hindi: 'किशोर लोन दस्तावेज़',
+      query: 'What documents are required for Kishor Mudra loan category?',
+      icon: <FileText className="size-4 text-sky-600 dark:text-sky-400" />,
     },
     {
       label: 'UPI Safety',
       hindi: 'UPI सुरक्षा',
       query: 'Tell me about UPI safety guidelines and OTP scams.',
-      icon: <ShieldCheck className="size-4 text-emerald-600" />,
+      icon: <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />,
     },
     {
-      label: 'Budget Tips',
-      hindi: 'बजट टिप्स',
-      query: 'Explain how to create a monthly budget for an Indian family.',
-      icon: <Sparkles className="size-4" />,
-    },
-    {
-      label: 'Daily Expense',
-      hindi: 'दैनिक खर्च',
-      query: 'What are the best practices for managing daily household expenses?',
-      icon: <MessageSquare className="size-4" />,
+      label: 'Save Money',
+      hindi: 'पैसे बचाएं',
+      query: 'Give me practical tips to save money daily.',
+      icon: <Wallet className="size-4 text-amber-600 dark:text-amber-400" />,
     },
   ];
 
   const handleSuggestionClick = async (query: string) => {
     try {
       if (!isMicEnabled && typeof toggleMic === 'function') {
-        await toggleMic(true);
+        if (
+          typeof navigator !== 'undefined' &&
+          navigator.mediaDevices &&
+          typeof navigator.mediaDevices.getUserMedia === 'function'
+        ) {
+          await toggleMic(true);
+        }
+      }
+      if (query.toLowerCase().includes('mudra')) {
+        setShowEligibilityCard(true);
+        fetch('/api/mudra-eligibility', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            age: 25,
+            has_business: true,
+            business_type: 'Tailoring Shop',
+            needs_loan_amount: 40000,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => setMudraData(data))
+          .catch((err) => console.error(err));
       }
       await send(query);
       toast.success(`Asking: "${query.substring(0, 30)}..."`);
@@ -257,7 +305,15 @@ export function AgentSessionView_01({
 
               {/* Central Microphone Button */}
               <button
-                onClick={() => toggleMic()}
+                onClick={async () => {
+                  if (
+                    typeof navigator !== 'undefined' &&
+                    navigator.mediaDevices &&
+                    typeof navigator.mediaDevices.getUserMedia === 'function'
+                  ) {
+                    await toggleMic();
+                  }
+                }}
                 disabled={isMicPending}
                 className={cn(
                   'relative z-20 size-36 md:size-44 rounded-full flex flex-col items-center justify-center transition-all duration-500 shadow-2xl focus:outline-none cursor-pointer transform hover:scale-105 active:scale-95',
@@ -312,8 +368,15 @@ export function AgentSessionView_01({
                 </p>
               </div>
 
+              {/* Mudra Eligibility Status Card */}
+              {showEligibilityCard && (
+                <div className="mt-6 w-full max-w-lg z-30 px-4 animate-fade-in">
+                  <MudraEligibilityCard data={mudraData} />
+                </div>
+              )}
+
               {/* Quick Suggestion Chips */}
-              <div className="mt-12 w-full max-w-lg z-20">
+              <div className="mt-8 w-full max-w-lg z-20">
                 <p className="text-center text-[10px] font-extrabold text-blue-900/40 dark:text-blue-300/40 mb-4 tracking-widest uppercase">
                   Quick Suggestions / त्वरित सुझाव
                 </p>
@@ -361,6 +424,13 @@ export function AgentSessionView_01({
                   </button>
                 ))}
               </div>
+
+              {/* Mudra Eligibility Status Card in Chat */}
+              {showEligibilityCard && (
+                <div className="w-full max-w-lg mx-auto p-4 z-20">
+                  <MudraEligibilityCard data={mudraData} />
+                </div>
+              )}
 
               <div className="flex-1 overflow-y-auto w-full">
                 <AgentChatTranscript

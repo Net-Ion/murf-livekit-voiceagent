@@ -123,7 +123,13 @@ export function useInputControls({
 
   const handleToggleMicrophone = useCallback(
     async (enabled?: boolean) => {
-      await microphoneToggle.toggle(enabled);
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.mediaDevices &&
+        typeof navigator.mediaDevices.getUserMedia === 'function'
+      ) {
+        await microphoneToggle.toggle(enabled);
+      }
       // persist audio input enabled preference
       saveAudioInputEnabled(!microphoneToggle.enabled);
     },
