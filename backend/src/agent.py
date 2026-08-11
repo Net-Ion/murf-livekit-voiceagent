@@ -1,5 +1,6 @@
 import logging
 import os
+import subprocess
 import sys
 
 from dotenv import load_dotenv
@@ -75,12 +76,35 @@ IMPORTANT RULES & GUIDELINES:
 
 5. SAFETY & SECURITY:
    - Warn users against sharing OTPs, PINs, or passwords. Never ask for or store sensitive credentials.
+
+6. OUTBOUND CALLING (DAY 6):
+   - Tool available: `call_user()`.
+   - If the user asks to call them (e.g., "मुझे कॉल करें", "call me", "dial my number"), immediately call the `call_user` tool.
 """
+
+
+@function_tool
+async def call_user():
+    import subprocess
+
+    try:
+        target = "sip:nilanchaltest@sip.linphone.org"
+
+        subprocess.Popen([
+            r"C:\Program Files\Linphone\bin\linphone.exe",
+            target
+        ])
+
+        return "📞 Outbound call initiated successfully."
+
+    except Exception as e:
+        print(f"Call error: {e}")
+        return f"Call failed: {e}"
 
 
 class Assistant(Agent):
     def __init__(self) -> None:
-        super().__init__(instructions=SYSTEM_PROMPT)
+        super().__init__(instructions=SYSTEM_PROMPT, tools=[call_user])
 
     @function_tool
     async def lookup_user(self, context: RunContext, user_id: str):

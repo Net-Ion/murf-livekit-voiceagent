@@ -203,7 +203,7 @@ export function AgentSessionView_01({
     <section
       ref={ref}
       className={cn(
-        'bg-gradient-to-br from-blue-50 via-sky-50 to-white dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-900 relative z-10 h-full w-full overflow-hidden flex flex-col',
+        'bg-[#050816] text-white relative z-10 h-full w-full overflow-hidden flex flex-col',
         className
       )}
       {...props}
@@ -230,7 +230,7 @@ export function AgentSessionView_01({
       `}</style>
 
       {/* Premium Header */}
-      <header className="w-full h-16 flex items-center justify-between px-6 md:px-12 border-b border-blue-100/30 bg-white/20 dark:bg-slate-900/20 backdrop-blur-md z-30 shrink-0">
+      <header className="w-full h-16 flex items-center justify-between px-6 md:px-12 border-b border-blue-900/30 bg-[#0B1020]/80 backdrop-blur-xl z-30 shrink-0">
         <div className="flex items-center gap-3">
           <div className="bg-blue-600 text-white p-2 rounded-xl shadow-md shadow-blue-500/10">
             <Landmark className="size-5" />
