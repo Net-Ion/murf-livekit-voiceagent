@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { TokenSource } from 'livekit-client';
 import { useSession } from '@livekit/components-react';
 import { WarningIcon } from '@phosphor-icons/react/dist/ssr';
@@ -12,12 +12,33 @@ import { Toaster } from '@/components/ui/sonner';
 import { useAgentErrors } from '@/hooks/useAgentErrors';
 import { useDebugMode } from '@/hooks/useDebug';
 import { getSandboxTokenSource } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const IN_DEVELOPMENT = process.env.NODE_ENV !== 'production';
 
 function AppSetup() {
   useDebugMode({ enabled: IN_DEVELOPMENT });
   useAgentErrors();
+
+  useEffect(() => {
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reasonStr = String(event.reason?.message || event.reason || '');
+      if (
+        reasonStr.includes('getUserMedia') ||
+        reasonStr.includes('mediaDevices') ||
+        reasonStr.includes('secure context')
+      ) {
+        event.preventDefault();
+        console.warn('Intercepted media device error (insecure origin/context):', event.reason);
+        toast.error('Microphone access is unavailable on this URL. Please use http://localhost:3000 or HTTPS.');
+      }
+    };
+
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    return () => {
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+    };
+  }, []);
 
   return null;
 }
@@ -41,7 +62,7 @@ export function App({ appConfig }: AppProps) {
   return (
     <AgentSessionProvider session={session}>
       <AppSetup />
-      <main className="grid h-svh grid-cols-1 place-content-center">
+      <main className="min-h-screen w-full bg-[#050816] text-white">
         <ViewController appConfig={appConfig} />
       </main>
       <StartAudioButton label="Start Audio" />

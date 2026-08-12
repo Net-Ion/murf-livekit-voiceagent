@@ -1,22 +1,25 @@
-import { Button } from '@/components/ui/button';
+'use client';
 
-function WelcomeImage() {
-  return (
-    <svg
-      width="64"
-      height="64"
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="text-fg0 mb-4 size-16"
-    >
-      <path
-        d="M15 24V40C15 40.7957 14.6839 41.5587 14.1213 42.1213C13.5587 42.6839 12.7956 43 12 43C11.2044 43 10.4413 42.6839 9.87868 42.1213C9.31607 41.5587 9 40.7957 9 40V24C9 23.2044 9.31607 22.4413 9.87868 21.8787C10.4413 21.3161 11.2044 21 12 21C12.7956 21 13.5587 21.3161 14.1213 21.8787C14.6839 22.4413 15 23.2044 15 24ZM22 5C21.2044 5 20.4413 5.31607 19.8787 5.87868C19.3161 6.44129 19 7.20435 19 8V56C19 56.7957 19.3161 57.5587 19.8787 58.1213C20.4413 58.6839 21.2044 59 22 59C22.7956 59 23.5587 58.6839 24.1213 58.1213C24.6839 57.5587 25 56.7957 25 56V8C25 7.20435 24.6839 6.44129 24.1213 5.87868C23.5587 5.31607 22.7956 5 22 5ZM32 13C31.2044 13 30.4413 13.3161 29.8787 13.8787C29.3161 14.4413 29 15.2044 29 16V48C29 48.7957 29.3161 49.5587 29.8787 50.1213C30.4413 50.6839 31.2044 51 32 51C32.7956 51 33.5587 50.6839 34.1213 50.1213C34.6839 49.5587 35 48.7957 35 48V16C35 15.2044 34.6839 14.4413 34.1213 13.8787C33.5587 13.3161 32.7956 13 32 13ZM42 21C41.2043 21 40.4413 21.3161 39.8787 21.8787C39.3161 22.4413 39 23.2044 39 24V40C39 40.7957 39.3161 41.5587 39.8787 42.1213C40.4413 42.6839 41.2043 43 42 43C42.7957 43 43.5587 42.6839 44.1213 42.1213C44.6839 41.5587 45 40.7957 45 40V24C45 23.2044 44.6839 22.4413 44.1213 21.8787C43.5587 21.3161 42.7957 21 42 21ZM52 17C51.2043 17 50.4413 17.3161 49.8787 17.8787C49.3161 18.4413 49 19.2044 49 20V44C49 44.7957 49.3161 45.5587 49.8787 46.1213C50.4413 46.6839 51.2043 47 52 47C52.7957 47 53.5587 46.6839 54.1213 46.1213C54.6839 45.5587 55 44.7957 55 44V20C55 19.2044 54.6839 18.4413 54.1213 17.8787C53.5587 17.3161 52.7957 17 52 17Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import {
+  ShieldCheck,
+  Wallet,
+  MessageSquare,
+  Database,
+  Landmark,
+  Mic,
+  Play,
+  ArrowRight,
+  Lock,
+  Cpu,
+  Zap,
+  Volume2,
+  CheckCircle2,
+  Sparkles,
+  PhoneCall
+} from 'lucide-react';
+import { FintechCharacterIllustration } from './fintech-character-illustration';
 
 interface WelcomeViewProps {
   startButtonText: string;
@@ -29,37 +32,369 @@ export const WelcomeView = ({
   ref,
 }: React.ComponentProps<'div'> & WelcomeViewProps) => {
   return (
-    <div ref={ref}>
-      <section className="bg-background flex flex-col items-center justify-center text-center">
-        <WelcomeImage />
-
-        <p className="text-foreground max-w-prose pt-1 leading-6 font-medium">
-          Chat live with your voice AI agent
-        </p>
-
-        <Button
-          size="lg"
-          onClick={onStartCall}
-          className="mt-6 w-64 rounded-full font-mono text-xs font-bold tracking-wider uppercase"
-        >
-          {startButtonText}
-        </Button>
-      </section>
-
-      <div className="fixed bottom-5 left-0 flex w-full items-center justify-center">
-        <p className="text-muted-foreground max-w-prose pt-1 text-xs leading-5 font-normal text-pretty md:text-sm">
-          Need help getting set up? Check out the{' '}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://docs.livekit.io/agents/start/voice-ai/"
-            className="underline"
-          >
-            Voice AI quickstart
-          </a>
-          .
-        </p>
+    <div
+      ref={ref}
+      className="min-h-screen w-full bg-[#050816] text-white flex flex-col selection:bg-blue-600 selection:text-white relative overflow-x-hidden"
+    >
+      {/* Background Texture & Glow Blobs */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-1/4 size-[500px] bg-blue-600/10 rounded-full blur-[140px]" />
+        <div className="absolute top-1/3 right-10 size-[450px] bg-cyan-500/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-10 left-10 size-[500px] bg-indigo-600/10 rounded-full blur-[160px]" />
+        {/* Subtle grid pattern */}
+        <div 
+          className="absolute inset-0 opacity-[0.03]" 
+          style={{ 
+            backgroundImage: `radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)`, 
+            backgroundSize: '24px 24px' 
+          }} 
+        />
       </div>
+
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-50 w-full bg-[#050816]/80 backdrop-blur-xl border-b border-blue-900/30 px-6 lg:px-16 py-4 flex items-center justify-between transition-all duration-300">
+        <div className="flex items-center gap-3">
+          <div className="bg-gradient-to-tr from-blue-600 to-cyan-400 p-2.5 rounded-2xl shadow-lg shadow-blue-500/20 text-white">
+            <Landmark className="size-6" />
+          </div>
+          <div>
+            <div className="font-extrabold text-lg tracking-tight text-white flex items-center gap-2">
+              Bharat Finance Saathi
+              <span className="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full font-bold">
+                PRO AI
+              </span>
+            </div>
+            <div className="text-xs font-semibold text-cyan-400">भारत फाइनेंस साथी</div>
+          </div>
+        </div>
+
+        {/* Navigation Links */}
+        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+          <a href="#home" className="hover:text-blue-400 transition-colors">
+            Home
+          </a>
+          <a href="#voice-ai" className="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+            Voice AI <span className="size-2 rounded-full bg-cyan-400 animate-pulse" />
+          </a>
+          <a href="#features" className="hover:text-blue-400 transition-colors">
+            Features
+          </a>
+          <a href="#security" className="hover:text-blue-400 transition-colors">
+            Security
+          </a>
+        </nav>
+
+        {/* Right CTA */}
+        <div className="flex items-center gap-4">
+          <Button
+            onClick={onStartCall}
+            className="rounded-full font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 hover:-translate-y-0.5 transition-all duration-300 px-6 py-5"
+          >
+            <Mic className="size-4 mr-1.5 animate-pulse" />
+            Get Started
+          </Button>
+        </div>
+      </header>
+
+      {/* Main Container */}
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 lg:px-12 py-8 lg:py-16 flex flex-col gap-24">
+        
+        {/* HERO SECTION */}
+        <section id="home" className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center pt-4">
+          
+          {/* Left Column: 3D Fintech AI Character Illustration */}
+          <div className="lg:col-span-6 flex justify-center order-2 lg:order-1 relative">
+            <FintechCharacterIllustration />
+          </div>
+
+          {/* Right Column: Hero Content */}
+          <div className="lg:col-span-6 flex flex-col items-start text-left order-1 lg:order-2">
+            
+            {/* Floating Glass Memory Badge */}
+            <div className="inline-flex items-center gap-2.5 bg-[#0B1020]/90 border border-emerald-500/30 backdrop-blur-xl px-4 py-2 rounded-full text-xs font-bold text-emerald-300 mb-6 shadow-lg shadow-emerald-500/10">
+              <Database className="size-4 text-emerald-400" />
+              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+              Memory Enabled • Automatic Profile Context
+            </div>
+
+            {/* Main Headline */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.15] mb-4">
+              Your AI Financial{' '}
+              <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-sky-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(56,189,248,0.3)]">
+                Saathi for Bharat
+              </span>
+            </h1>
+
+            {/* Hindi Subtitle */}
+            <h2 className="text-xl md:text-2xl font-bold text-cyan-300 mb-6 font-sans flex items-center gap-2">
+              <span>स्मार्ट बचत, सुरक्षित बैंकिंग और बेहतर वित्तीय निर्णय</span>
+            </h2>
+
+            {/* Description */}
+            <p className="text-slate-300 text-base md:text-lg leading-relaxed mb-8 max-w-xl font-normal">
+              Empowering millions across India with real-time spoken guidance in{' '}
+              <strong className="text-white font-semibold">Hindi & English</strong>. Get instant eligibility checks for{' '}
+              <strong className="text-blue-300 font-semibold">PMMY Mudra Loans</strong>, expert advice on{' '}
+              <strong className="text-emerald-300 font-semibold">UPI/OTP fraud safety</strong>, and smart saving strategies.
+            </p>
+
+            {/* Action CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto">
+              <Button
+                size="lg"
+                onClick={onStartCall}
+                className="w-full sm:w-auto rounded-full font-bold text-sm tracking-wider uppercase bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white shadow-xl shadow-blue-600/35 hover:shadow-blue-500/50 hover:-translate-y-1 transition-all duration-300 py-6 px-8 flex items-center justify-center gap-2"
+              >
+                <Mic className="size-5 text-cyan-200 animate-pulse" />
+                {startButtonText || 'Start Talking'}
+                <ArrowRight className="size-4 ml-1" />
+              </Button>
+
+              <a
+                href="#voice-ai"
+                className="w-full sm:w-auto rounded-full font-bold text-sm tracking-wider uppercase bg-[#0B1020]/80 hover:bg-blue-950/60 border border-blue-500/30 text-blue-200 hover:text-white backdrop-blur-xl shadow-lg hover:shadow-blue-500/20 hover:-translate-y-0.5 transition-all duration-300 py-3.5 px-6 flex items-center justify-center gap-2 text-center"
+              >
+                <Play className="size-4 text-cyan-400 fill-cyan-400/20" />
+                Watch Voice Demo
+              </a>
+            </div>
+
+            {/* Key Value Points */}
+            <div className="mt-8 pt-6 border-t border-blue-900/30 grid grid-cols-3 gap-4 text-xs font-semibold text-slate-400">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
+                <span>Zero Banking Credentials</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="size-4 text-blue-400 shrink-0" />
+                <span>Mudra Loan Checker</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="size-4 text-cyan-400 shrink-0" />
+                <span>Persistent Memory</span>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* VOICE / SOUND ANIMATION AREA SECTION */}
+        <section id="voice-ai" className="w-full relative">
+          <div className="bg-gradient-to-br from-[#0B1020]/90 via-[#10182B]/80 to-[#050816]/90 border border-blue-500/20 backdrop-blur-2xl rounded-3xl p-8 md:p-12 shadow-2xl shadow-blue-500/10 relative overflow-hidden">
+            
+            {/* Background Glow Ring */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col items-center text-center">
+              
+              {/* Voice AI Header */}
+              <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 px-3.5 py-1.5 rounded-full text-xs font-bold text-blue-300 mb-4">
+                <Sparkles className="size-3.5 text-cyan-400" />
+                LIVE SOUND VISUALIZER & VOICE INTERACTION
+              </div>
+
+              <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">
+                Talk Directly with Your Voice Assistant
+              </h2>
+              <p className="text-slate-400 text-sm max-w-xl mb-8 font-medium">
+                Experience ultra-low latency voice responses in native Hindi or natural English. Tap the microphone below to launch your voice session.
+              </p>
+
+              {/* Sound Animation Preview & Mic Trigger */}
+              <div className="relative flex flex-col items-center justify-center my-4">
+                {/* Concentric Pulse Waves */}
+                <div className="absolute size-48 md:size-56 rounded-full border border-blue-500/20 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]" />
+                <div className="absolute size-60 md:size-68 rounded-full border border-cyan-400/15 animate-[ping_4s_cubic-bezier(0,0,0.2,1)_infinite_1s]" />
+
+                {/* Central Interactive Voice Visualizer Orb */}
+                <button
+                  onClick={onStartCall}
+                  className="relative z-20 size-32 md:size-40 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 p-[3px] shadow-[0_0_50px_rgba(37,99,235,0.4)] hover:shadow-[0_0_70px_rgba(56,189,248,0.6)] transition-all duration-500 transform hover:scale-105 active:scale-95 group cursor-pointer"
+                >
+                  <div className="size-full rounded-full bg-[#050816] backdrop-blur-xl flex flex-col items-center justify-center text-white relative overflow-hidden">
+                    <div className="absolute inset-0 bg-blue-600/10 group-hover:bg-blue-600/20 transition-colors" />
+                    <Mic className="size-10 text-cyan-300 group-hover:text-white transition-colors animate-pulse mb-1" />
+                    <span className="text-[11px] font-extrabold text-blue-200 tracking-wider uppercase">
+                      TAP TO TALK
+                    </span>
+                  </div>
+                </button>
+              </div>
+
+              {/* Frequency Bar Waves Illustration */}
+              <div className="flex items-center gap-1.5 mt-8 h-8">
+                {[40, 70, 30, 90, 50, 80, 100, 65, 45, 85, 35, 95, 60, 40].map((h, idx) => (
+                  <div
+                    key={idx}
+                    className="w-1.5 bg-gradient-to-t from-blue-600 to-cyan-400 rounded-full animate-pulse"
+                    style={{
+                      height: `${h}%`,
+                      animationDelay: `${(idx % 5) * 0.15}s`,
+                    }}
+                  />
+                ))}
+              </div>
+
+              <div className="mt-4 text-xs font-semibold text-slate-400 flex items-center gap-2">
+                <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                Speech Recognition Ready • Spoken Response (Anisha Voice)
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* FEATURES SECTION */}
+        <section id="features" className="w-full flex flex-col gap-10">
+          
+          <div className="text-center max-w-2xl mx-auto">
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 px-3.5 py-1.5 rounded-full text-xs font-bold text-cyan-300 mb-3">
+              <Zap className="size-3.5" />
+              INTELLIGENT FINANCIAL SUITE
+            </div>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+              Designed for Everyday Bharat
+            </h2>
+            <p className="text-slate-400 text-sm md:text-base mt-2 font-medium">
+              Powerful voice AI tools built to simplify banking, scheme guidance, and digital security.
+            </p>
+          </div>
+
+          {/* 4 Premium Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            
+            {/* Card 1: Bilingual Voice Support */}
+            <div className="bg-[#0B1020]/80 border border-blue-500/20 backdrop-blur-xl p-6 rounded-3xl shadow-xl shadow-blue-500/5 hover:border-blue-500/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+              <div>
+                <div className="size-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-5 group-hover:scale-110 transition-transform">
+                  <MessageSquare className="size-6" />
+                </div>
+                <h3 className="text-lg font-bold text-white mb-2">Bilingual Voice Support</h3>
+                <p className="text-slate-300 text-xs leading-relaxed font-normal">
+                  Speak naturally in Hindi (native Devanagari) or English. Saathi auto-detects your language and responds seamlessly.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-blue-900/30 text-[11px] font-bold text-cyan-400 flex items-center justify-between">
+                <span>Hindi & English</span>
+                <Volume2 className="size-4" />
+              </div>
+            </div>
+
+            {/* Card 2: UPI & OTP Protection */}
+            <div className="bg-[#0B1020]/80 border border-emerald-500/20 backdrop-blur-xl p-6 rounded-3xl shadow-xl shadow-emerald-500/5 hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+              <div>
+                <div className="size-12 rounded-2xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-5 group-hover:scale-110 transition-transform">
+                  <ShieldCheck className="size-6" />
+                </div>
+                <h3 className="text-lg font-bold text-white mb-2">UPI & Fraud Protection</h3>
+                <p className="text-slate-300 text-xs leading-relaxed font-normal">
+                  Learn how to identify fake QR codes, avoid phishing links, and protect your hard-earned money from digital scams.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-emerald-900/30 text-[11px] font-bold text-emerald-300 flex items-center justify-between">
+                <span>100% Scam Awareness</span>
+                <Lock className="size-4" />
+              </div>
+            </div>
+
+            {/* Card 3: Smart Savings & Budgeting */}
+            <div className="bg-[#0B1020]/80 border border-amber-500/20 backdrop-blur-xl p-6 rounded-3xl shadow-xl shadow-amber-500/5 hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+              <div>
+                <div className="size-12 rounded-2xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5 group-hover:scale-110 transition-transform">
+                  <Landmark className="size-6" />
+                </div>
+                <h3 className="text-lg font-bold text-white mb-2">Mudra Scheme Eligibility</h3>
+                <p className="text-slate-300 text-xs leading-relaxed font-normal">
+                  Instantly verify eligibility for Pradhan Mantri Mudra Yojana (Shishu, Kishor, Tarun up to ₹10 Lakhs) with local rules.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-amber-900/30 text-[11px] font-bold text-amber-300 flex items-center justify-between">
+                <span>PMMY Rule Engine</span>
+                <Wallet className="size-4" />
+              </div>
+            </div>
+
+            {/* Card 4: Real-Time Financial Guidance */}
+            <div className="bg-[#0B1020]/80 border border-indigo-500/20 backdrop-blur-xl p-6 rounded-3xl shadow-xl shadow-indigo-500/5 hover:border-indigo-500/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+              <div>
+                <div className="size-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-5 group-hover:scale-110 transition-transform">
+                  <Cpu className="size-6" />
+                </div>
+                <h3 className="text-lg font-bold text-white mb-2">Persistent Memory</h3>
+                <p className="text-slate-300 text-xs leading-relaxed font-normal">
+                  Saathi safely remembers user profiles with explicit consent, eliminating repetitive details across future voice calls.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-indigo-900/30 text-[11px] font-bold text-indigo-300 flex items-center justify-between">
+                <span>SQLite Memory</span>
+                <Database className="size-4" />
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* SECURITY SECTION */}
+        <section id="security" className="w-full">
+          <div className="bg-gradient-to-r from-[#0B1020] via-[#10182B] to-[#0B1020] border border-blue-500/25 backdrop-blur-2xl rounded-3xl p-8 md:p-12 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 size-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+            
+            <div className="flex items-start gap-6 relative z-10">
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-emerald-400 shrink-0">
+                <ShieldCheck className="size-10" />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-3 py-1 rounded-full text-xs font-bold mb-3">
+                  BANK-GRADE SAFETY GUARANTEE
+                </div>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">
+                  100% Confidential & Secure Guidance
+                </h2>
+                <p className="text-slate-300 text-sm max-w-2xl leading-relaxed font-medium">
+                  Bharat Finance Saathi is built for educational & advisory assistance only.{' '}
+                  <span className="text-emerald-300 font-bold">
+                    We will NEVER ask for or store your PIN, OTP, password, or banking credentials.
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 shrink-0">
+              <Button
+                onClick={onStartCall}
+                className="rounded-full font-bold text-xs uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-5 shadow-lg shadow-emerald-600/30"
+              >
+                Talk Safely Now
+              </Button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      {/* Footer */}
+      <footer className="w-full bg-[#03050d] border-t border-blue-900/30 py-8 px-6 lg:px-16 text-center text-xs text-slate-400 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <Landmark className="size-4 text-blue-400" />
+          <span className="font-bold text-white">Bharat Finance Saathi</span>
+          <span>© 2026. All rights reserved.</span>
+        </div>
+        <div className="flex items-center gap-6 text-slate-400">
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+            System Operational
+          </span>
+          <a href="#features" className="hover:text-white transition-colors">
+            Features
+          </a>
+          <a href="#security" className="hover:text-white transition-colors">
+            Security
+          </a>
+        </div>
+      </footer>
     </div>
   );
 };
