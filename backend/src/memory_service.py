@@ -1,18 +1,9 @@
-"""SQLite Memory Service for Bharat Finance Saathi.
-
-Provides persistent storage for non-sensitive user profile data:
-- user_id
-- name
-- language_preference
-- schemes_checked
-- eligibility_answers
-- last_interaction timestamp
-"""
-
 import os
+import re
 import sqlite3
 import logging
-from typing import Optional, Dict, Any
+from datetime import datetime
+from typing import Optional, Dict, Any, List
 
 logger = logging.getLogger("memory_service")
 
@@ -26,6 +17,26 @@ def get_db_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def sanitize_text(text: str) -> str:
+    """Sanitize sensitive financial information from text before persistence.
+    Redacts OTPs, PINs, passwords, full account numbers, and card numbers.
+    """
+    if not text:
+        return ""
+    # Redact Card Numbers with hyphens or spaces (e.g. 4532-7123-8910-1112)
+    text = re.sub(r'\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b', '[REDACTED_CARD]', text)
+    # Redact Card Numbers (15-16 contiguous digits)
+    text = re.sub(r'\b\d{15,16}\b', '[REDACTED_CARD]', text)
+    # Redact Full Account Numbers (9 to 14 or 17-18 contiguous digits)
+    text = re.sub(r'\b\d{9,14}\b', '[REDACTED_ACCOUNT]', text)
+    text = re.sub(r'\b\d{17,18}\b', '[REDACTED_ACCOUNT]', text)
+    # Redact explicit OTP, PIN, password, passcode, cvv labels with values
+    text = re.sub(r'(?i)\b(otp|pin|password|passcode|cvv)\b\s*[:=]?\s*\w+', r'\1: [REDACTED]', text)
+    # Redact standalone 4-6 digit numerical codes (frequently OTPs or PINs)
+    text = re.sub(r'\b\d{4,6}\b', '[REDACTED_CODE]', text)
+    return text
 
 
 def init_db(db_path: str = DB_PATH) -> None:
@@ -45,12 +56,122 @@ def init_db(db_path: str = DB_PATH) -> None:
             )
             """
         )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS escalations (
+                id TEXT PRIMARY KEY,
+                name TEXT,
+                issue TEXT,
+                checks_done TEXT,
+                urgency TEXT,
+                language TEXT,
+                follow_up TEXT,
+                status TEXT DEFAULT 'OPEN',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
         conn.commit()
         conn.close()
         logger.info(f"Initialized memory database at {db_path}")
     except Exception as e:
         logger.error(f"Failed to initialize memory database: {e}")
         raise
+
+
+def create_escalation_record(
+    name: str = "",
+    issue: str = "",
+    checks_done: str = "",
+    urgency: str = "MEDIUM",
+    language: str = "en",
+    follow_up: str = "phone",
+    db_path: str = DB_PATH,
+) -> Dict[str, Any]:
+    """Create a new escalation record in SQLite with status='OPEN' and unique reference ID.
+
+    Generates reference ID format: BFS-YYYYMMDD-HHMMSS
+    Returns dict containing reference id and status.
+    """
+    init_db(db_path)
+    ref_id = f"BFS-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+
+    clean_name = sanitize_text(name.strip())
+    clean_issue = sanitize_text(issue.strip())
+    clean_checks = sanitize_text(checks_done.strip())
+    clean_urgency = urgency.strip().upper() if urgency else "MEDIUM"
+    clean_lang = language.strip() if language else "en"
+    clean_followup = follow_up.strip() if follow_up else "phone"
+
+    conn = get_db_connection(db_path)
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        INSERT INTO escalations (id, name, issue, checks_done, urgency, language, follow_up, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', CURRENT_TIMESTAMP)
+        """,
+        (ref_id, clean_name, clean_issue, clean_checks, clean_urgency, clean_lang, clean_followup),
+    )
+    conn.commit()
+    conn.close()
+    logger.info(f"Created escalation record {ref_id} with status OPEN")
+    return {
+        "id": ref_id,
+        "status": "OPEN",
+        "name": clean_name,
+        "issue": clean_issue,
+        "checks_done": clean_checks,
+        "urgency": clean_urgency,
+        "language": clean_lang,
+        "follow_up": clean_followup,
+    }
+
+
+def get_open_escalations(db_path: str = DB_PATH) -> List[Dict[str, Any]]:
+    """Retrieve all open escalations ordered by newest first."""
+    try:
+        init_db(db_path)
+        conn = get_db_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, name, issue, checks_done, urgency, language, follow_up, status, created_at
+            FROM escalations
+            WHERE status = 'OPEN'
+            ORDER BY created_at DESC
+            """
+        )
+        rows = cursor.fetchall()
+        conn.close()
+        return [
+            {
+                "id": row["id"],
+                "name": row["name"],
+                "issue": row["issue"],
+                "checks_done": row["checks_done"],
+                "urgency": row["urgency"],
+                "language": row["language"],
+                "follow_up": row["follow_up"],
+                "status": row["status"],
+                "created_at": row["created_at"],
+            }
+            for row in rows
+        ]
+    except Exception as e:
+        logger.error(f"Error fetching open escalations: {e}")
+        return []
+
+
+def print_open_escalations(db_path: str = DB_PATH) -> None:
+    """Print all open escalations to console for demo purposes."""
+    records = get_open_escalations(db_path)
+    print(f"\n=== OPEN ESCALATIONS ({len(records)} found) ===")
+    for rec in records:
+        print(f"ID: {rec['id']} | Urgency: {rec['urgency']} | Status: {rec['status']} | Created: {rec['created_at']}")
+        print(f"Name: {rec['name']} | Language: {rec['language']} | Follow-up: {rec['follow_up']}")
+        print(f"Issue: {rec['issue']}")
+        print(f"Checks Done: {rec['checks_done']}")
+        print("-" * 50)
 
 
 def lookup_user(user_id: str, db_path: str = DB_PATH) -> Optional[Dict[str, Any]]:
@@ -151,3 +272,4 @@ def is_memory_enabled(db_path: str = DB_PATH) -> bool:
 
 # Auto-initialize database schema on import
 init_db()
+

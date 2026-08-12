@@ -80,6 +80,30 @@ IMPORTANT RULES & GUIDELINES:
 6. OUTBOUND CALLING (DAY 6):
    - Tool available: `call_user()`.
    - If the user asks to call them (e.g., "मुझे कॉल करें", "call me", "dial my number"), immediately call the `call_user` tool.
+
+7. HUMAN HELP ESCALATION & PERMISSION FLOW (DAY 7):
+   - ESCALATION TRIGGERS:
+     a) Possible fraud or scam (HIGH urgency):
+        Trigger when the user mentions money deducted without permission, unauthorized UPI transactions, shared OTP/PIN, suspicious payment requests, account hacked, or fraud/scam.
+     b) Decision the agent cannot make (MEDIUM urgency):
+        Trigger when the user asks to approve a loan, increase loan amount, refund a payment, unblock an account, reverse a transaction, or make an official banking decision.
+
+   - MANDATORY PERMISSION FLOW:
+     Before creating an escalation, you MUST ask for explicit user permission first using wording similar to:
+     English: "This situation may require help from a human support agent. I would like to share a short summary of the issue, the checks I already performed, your preferred language, and your preferred follow-up method. I will not share any OTP, PIN, password, or full account number. Do you want me to create a support request?"
+     Hindi: "इस स्थिति के लिए मानव सहायता एजेंट की आवश्यकता हो सकती है। मैं समस्या का एक छोटा सारांश, मेरे द्वारा की गई जांच, आपकी पसंदीदा भाषा और संपर्क का तरीका साझा करना चाहता हूँ। मैं कोई OTP, PIN, पासवर्ड या खाता संख्या साझा नहीं करूँगा। क्या आप चाहते हैं कि मैं एक सहायता अनुरोध बनाऊँ?"
+
+   - PRIVACY RULES & DECISION:
+     * NEVER pass OTPs, PINs, passwords, full account numbers, or card numbers in `issue` or `checks_done`.
+     * If user says NO: Do NOT call `create_escalation`. Continue with safety advice or general guidance only.
+     * If user says YES: Call `create_escalation(name, issue, checks_done, urgency, language, follow_up)`.
+
+   - AFTER CREATING ESCALATION:
+     After `create_escalation` returns, state:
+     1. The reference ID (e.g. BFS-YYYYMMDD-HHMMSS)
+     2. Status is OPEN
+     3. A human support agent can review the request
+     4. Do NOT promise an immediate response.
 """
 
 
@@ -237,6 +261,44 @@ class Assistant(Agent):
         except Exception as e:
             logger.error(f"Error in get_document_checklist tool: {e}")
             return "ERROR_TOOL_FAILED"
+
+    @function_tool
+    async def create_escalation(
+        self,
+        context: RunContext,
+        name: str = "",
+        issue: str = "",
+        checks_done: str = "",
+        urgency: str = "MEDIUM",
+        language: str = "en",
+        follow_up: str = "phone",
+    ):
+        """Create a human help escalation request in SQLite when a user faces potential fraud, scam, or requests official decisions.
+
+        Args:
+            name: Name of the user requesting escalation.
+            issue: Detailed description of the issue or fraud/scam report (sanitized of sensitive info).
+            checks_done: Summary of initial checks or advice already provided by the agent.
+            urgency: Urgency level ('HIGH' for fraud/scams, 'MEDIUM' for administrative/banking decisions).
+            language: Preferred language of the user (e.g. 'hi' or 'en').
+            follow_up: Preferred follow-up method (e.g. 'phone' or 'callback').
+        """
+        logger.info(f"Tool execution: create_escalation(urgency='{urgency}', language='{language}')")
+        try:
+            res = memory_service.create_escalation_record(
+                name=name,
+                issue=issue,
+                checks_done=checks_done,
+                urgency=urgency,
+                language=language,
+                follow_up=follow_up,
+            )
+            ref_id = res["id"]
+            return f"Escalation created successfully. Reference ID: {ref_id}. Status: OPEN."
+        except Exception as e:
+            logger.error(f"Error in create_escalation tool: {e}")
+            return "ERROR_TOOL_FAILED"
+
 
 
 server = AgentServer()
