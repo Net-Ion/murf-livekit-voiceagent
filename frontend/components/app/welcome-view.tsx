@@ -17,7 +17,8 @@ import {
   Volume2,
   CheckCircle2,
   Sparkles,
-  PhoneCall
+  PhoneCall,
+  BarChart2
 } from 'lucide-react';
 import { FintechCharacterIllustration } from './fintech-character-illustration';
 
@@ -81,6 +82,10 @@ export const WelcomeView = ({
           </a>
           <a href="#security" className="hover:text-blue-400 transition-colors">
             Security
+          </a>
+          <a href="/analytics" className="text-cyan-300 font-semibold hover:text-cyan-200 transition-colors flex items-center gap-1 bg-cyan-500/10 border border-cyan-400/20 px-3 py-1 rounded-full text-xs">
+            <BarChart2 className="size-3.5" />
+            Analytics
           </a>
         </nav>
 

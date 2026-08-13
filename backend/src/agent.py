@@ -129,6 +129,17 @@ async def call_user():
 class Assistant(Agent):
     def __init__(self) -> None:
         super().__init__(instructions=SYSTEM_PROMPT, tools=[call_user])
+        self.outcome_recorded = False
+
+    def mark_success(self):
+        if not self.outcome_recorded:
+            memory_service.record_call_outcome("success")
+            self.outcome_recorded = True
+
+    def mark_failed(self):
+        if not self.outcome_recorded:
+            memory_service.record_call_outcome("failed")
+            self.outcome_recorded = True
 
     @function_tool
     async def lookup_user(self, context: RunContext, user_id: str):
@@ -231,6 +242,7 @@ class Assistant(Agent):
                     schemes_checked="Pradhan Mantri Mudra Yojana (PMMY)",
                     eligibility_answers=summary,
                 )
+            self.mark_success()
             return (
                 f"Status: {res['eligibility_status']}. Category: {res['max_suggested_category']}. "
                 f"Scheme: {res['recommended_scheme']}. Max Loan Limit: Rs {res.get('max_loan_limit', 0):,.0f}. "
@@ -257,6 +269,7 @@ class Assistant(Agent):
         try:
             res = mudra_service.get_document_checklist(category)
             docs_str = "; ".join(res["document_checklist"])
+            self.mark_success()
             return f"Required documents for {res['category']} category under Mudra Yojana: {docs_str}."
         except Exception as e:
             logger.error(f"Error in get_document_checklist tool: {e}")
@@ -362,21 +375,25 @@ async def my_agent(ctx: JobContext):
             logger.info("Detected English speech: '%s'. Switching TTS to en-IN-Anisha", ev.transcript)
             session.tts.update_options(voice="en-IN-Anisha")
 
-    await session.start(
-        agent=Assistant(),
-        room=ctx.room,
-        room_options=room_io.RoomOptions(
-            audio_input=room_io.AudioInputOptions(
-                noise_cancellation=lambda params: (
-                    noise_cancellation.BVCTelephony()
-                    if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
-                    else noise_cancellation.BVC()
+    agent_instance = Assistant()
+    try:
+        await session.start(
+            agent=agent_instance,
+            room=ctx.room,
+            room_options=room_io.RoomOptions(
+                audio_input=room_io.AudioInputOptions(
+                    noise_cancellation=lambda params: (
+                        noise_cancellation.BVCTelephony()
+                        if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
+                        else noise_cancellation.BVC()
+                    ),
                 ),
             ),
-        ),
-    )
+        )
 
-    await ctx.connect()
+        await ctx.connect()
+    finally:
+        agent_instance.mark_failed()
 
 
 if __name__ == "__main__":
