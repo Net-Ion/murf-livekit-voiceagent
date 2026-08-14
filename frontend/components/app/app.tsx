@@ -62,7 +62,7 @@ export function App({ appConfig }: AppProps) {
   return (
     <AgentSessionProvider session={session}>
       <AppSetup />
-      <main className="min-h-screen w-full bg-[#050816] text-white">
+      <main className="min-h-screen w-full bg-slate-50 dark:bg-[#050816] text-slate-900 dark:text-white transition-colors duration-300">
         <ViewController appConfig={appConfig} />
       </main>
       <StartAudioButton label="Start Audio" />

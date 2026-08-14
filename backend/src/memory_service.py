@@ -71,6 +71,15 @@ def init_db(db_path: str = DB_PATH) -> None:
             )
             """
         )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS call_analytics (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                outcome TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
         conn.commit()
         conn.close()
         logger.info(f"Initialized memory database at {db_path}")
@@ -268,6 +277,65 @@ def is_memory_enabled(db_path: str = DB_PATH) -> bool:
         return os.path.exists(db_path)
     except Exception:
         return False
+
+
+def record_call_outcome(outcome: str, db_path: str = DB_PATH) -> bool:
+    """Record a call outcome ('success' or 'failed') into call_analytics table."""
+    clean_outcome = outcome.strip().lower() if outcome else ""
+    if clean_outcome not in ("success", "failed"):
+        logger.warning(f"Invalid call outcome: {outcome}")
+        return False
+    try:
+        init_db(db_path)
+        conn = get_db_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO call_analytics (outcome) VALUES (?)",
+            (clean_outcome,)
+        )
+        conn.commit()
+        conn.close()
+        logger.info(f"Recorded call outcome: {clean_outcome}")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to record call outcome '{outcome}': {e}")
+        return False
+
+
+def get_call_stats(db_path: str = DB_PATH) -> Dict[str, Any]:
+    """Retrieve call statistics from call_analytics table.
+
+    Returns:
+        { "total": int, "success": int, "failed": int, "success_rate": float }
+    """
+    try:
+        init_db(db_path)
+        conn = get_db_connection(db_path)
+        cursor = conn.cursor()
+        cursor.execute("SELECT outcome, COUNT(*) as count FROM call_analytics GROUP BY outcome")
+        rows = cursor.fetchall()
+        conn.close()
+
+        counts = {row["outcome"]: row["count"] for row in rows}
+        success = counts.get("success", 0)
+        failed = counts.get("failed", 0)
+        total = success + failed
+        success_rate = round((success / total) * 100, 2) if total > 0 else 0.0
+
+        return {
+            "total": total,
+            "success": success,
+            "failed": failed,
+            "success_rate": success_rate
+        }
+    except Exception as e:
+        logger.error(f"Error fetching call stats: {e}")
+        return {
+            "total": 0,
+            "success": 0,
+            "failed": 0,
+            "success_rate": 0.0
+        }
 
 
 # Auto-initialize database schema on import
