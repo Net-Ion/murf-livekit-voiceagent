@@ -1,59 +1,60 @@
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { MonitorIcon, MoonIcon, SunIcon } from '@phosphor-icons/react';
+import { Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/shadcn/utils';
 
 interface ThemeToggleProps {
   className?: string;
+  showLabel?: boolean;
 }
 
-export function ThemeToggle({ className }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme();
+export function ThemeToggle({ className, showLabel = false }: ThemeToggleProps) {
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div
+        className={cn(
+          'size-9 rounded-full bg-slate-200/50 dark:bg-slate-800/50 border border-slate-300/30 dark:border-blue-500/20 animate-pulse',
+          className
+        )}
+      />
+    );
+  }
+
+  const isDark = resolvedTheme === 'dark' || theme === 'dark';
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label="Toggle dark and light theme"
+      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       className={cn(
-        'text-foreground bg-background flex w-full flex-row justify-end divide-x overflow-hidden rounded-full border',
+        'relative inline-flex items-center justify-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-300 cursor-pointer shadow-xs hover:scale-105 active:scale-95 border',
+        isDark
+          ? 'bg-blue-950/60 hover:bg-blue-900/80 border-blue-500/30 text-cyan-300 shadow-blue-500/10'
+          : 'bg-white hover:bg-blue-50/80 border-blue-200/80 text-blue-700 shadow-slate-200/50',
         className
       )}
     >
-      <span className="sr-only">Color scheme toggle</span>
-      <button type="button" onClick={() => setTheme('dark')} className="cursor-pointer p-1 pl-1.5">
-        <span className="sr-only">Enable dark color scheme</span>
-        <MoonIcon
-          suppressHydrationWarning
-          size={16}
-          weight="bold"
-          className={cn(theme !== 'dark' && 'opacity-25')}
-        />
-      </button>
-      <button
-        type="button"
-        onClick={() => setTheme('light')}
-        className="cursor-pointer px-1.5 py-1"
-      >
-        <span className="sr-only">Enable light color scheme</span>
-        <SunIcon
-          suppressHydrationWarning
-          size={16}
-          weight="bold"
-          className={cn(theme !== 'light' && 'opacity-25')}
-        />
-      </button>
-      <button
-        type="button"
-        onClick={() => setTheme('system')}
-        className="cursor-pointer p-1 pr-1.5"
-      >
-        <span className="sr-only">Enable system color scheme</span>
-        <MonitorIcon
-          suppressHydrationWarning
-          size={16}
-          weight="bold"
-          className={cn(theme !== 'system' && 'opacity-25')}
-        />
-      </button>
-    </div>
+      {isDark ? (
+        <Sun className="size-4 text-amber-300 transition-transform" />
+      ) : (
+        <Moon className="size-4 text-blue-600 transition-transform" />
+      )}
+      {showLabel && (
+        <span className="font-semibold text-xs tracking-wide">
+          {isDark ? 'Light' : 'Dark'}
+        </span>
+      )}
+    </button>
   );
 }

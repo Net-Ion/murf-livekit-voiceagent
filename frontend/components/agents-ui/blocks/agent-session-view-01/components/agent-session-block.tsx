@@ -20,6 +20,7 @@ import { cn } from '@/lib/shadcn/utils';
 import { Mic, MicOff, ShieldCheck, Sparkles, MessageSquare, Landmark, Wallet, Database, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import { MudraEligibilityCard, type MudraEligibilityData } from '@/components/app/mudra-eligibility-card';
+import { ThemeToggle } from '@/components/app/theme-toggle';
 
 const CHAT_MOTION_PROPS: MotionProps = {
   variants: {
@@ -203,7 +204,7 @@ export function AgentSessionView_01({
     <section
       ref={ref}
       className={cn(
-        'bg-[#050816] text-white relative z-10 h-full w-full overflow-hidden flex flex-col',
+        'bg-slate-50 dark:bg-[#050816] text-slate-900 dark:text-white relative z-10 h-full w-full overflow-hidden flex flex-col transition-colors duration-300',
         className
       )}
       {...props}
@@ -230,13 +231,13 @@ export function AgentSessionView_01({
       `}</style>
 
       {/* Premium Header */}
-      <header className="w-full h-16 flex items-center justify-between px-6 md:px-12 border-b border-blue-900/30 bg-[#0B1020]/80 backdrop-blur-xl z-30 shrink-0">
+      <header className="w-full h-16 flex items-center justify-between px-6 md:px-12 border-b border-slate-200/80 dark:border-blue-900/30 bg-white/80 dark:bg-[#0B1020]/80 backdrop-blur-xl z-30 shrink-0">
         <div className="flex items-center gap-3">
           <div className="bg-blue-600 text-white p-2 rounded-xl shadow-md shadow-blue-500/10">
             <Landmark className="size-5" />
           </div>
           <div>
-            <h2 className="font-extrabold text-base text-blue-950 dark:text-blue-50 leading-none">
+            <h2 className="font-extrabold text-base text-slate-900 dark:text-blue-50 leading-none">
               Bharat Finance Saathi
             </h2>
             <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold tracking-wider uppercase">
@@ -245,12 +246,13 @@ export function AgentSessionView_01({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-1.5 bg-emerald-100/60 dark:bg-emerald-950/40 border border-emerald-200/40 px-3 py-1 rounded-full text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-xs">
+          <ThemeToggle showLabel />
+          <div className="hidden sm:flex items-center gap-1.5 bg-emerald-100/80 dark:bg-emerald-950/40 border border-emerald-300/40 dark:border-emerald-200/40 px-3 py-1 rounded-full text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-xs">
             <Database className="size-3 text-emerald-600 dark:text-emerald-400" />
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Memory enabled
           </div>
-          <div className="flex items-center gap-2 bg-blue-100/50 dark:bg-blue-950/40 border border-blue-200/20 px-3 py-1 rounded-full text-xs font-bold text-blue-800 dark:text-blue-300 shadow-xs">
+          <div className="flex items-center gap-2 bg-blue-100/80 dark:bg-blue-950/40 border border-blue-200/40 dark:border-blue-200/20 px-3 py-1 rounded-full text-xs font-bold text-blue-800 dark:text-blue-300 shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Hindi & English
           </div>
